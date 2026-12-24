@@ -285,9 +285,10 @@ elif section == "6. Financial Dashboard":
             st.bar_chart(
                 ratios_df.loc[["Current Ratio", "Quick Ratio"]].T
             )
-            st.subheader("Profitability Trends (%)")
-            st.line_chart(
-                ratios_df.loc[["ROA (%)", "Net Profit Margin (%)"]].T
+            st.subheader("Liquidity Ratios")
+            st.bar_chart(
+                ratios_df.loc[["Current Ratio", "Quick Ratio"]].T,
+                stack=False
             )
         with col2:
             st.subheader("Capital Structure (%)")
