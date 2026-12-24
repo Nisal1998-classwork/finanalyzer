@@ -151,7 +151,9 @@ section = st.sidebar.radio(
 )
 
 st.sidebar.divider()
-if st.sidebar.button("Load Demo Sample Data"):
+st.sidebar.subheader("Load Demo Scenarios")
+
+if st.sidebar.button("Good Running Company", use_container_width=True):
     st.session_state.company = {
         "name": "Baltic Tech Solutions Ltd.",
         "industry": "IT Hardware & Services",
@@ -179,7 +181,64 @@ if st.sidebar.button("Load Demo Sample Data"):
     }, index=st.session_state.is_data.index)
     st.rerun()
 
-if st.sidebar.button("Clear All Data"):
+if st.sidebar.button("Practical Assignment", use_container_width=True):
+    st.session_state.company = {
+        "name": "Practical Assignment Company",
+        "industry": "Case Study (EUR '000)",
+        "currency": "EUR (€)",
+        "years": ["2017", "2018", "2019"]
+    }
+    st.session_state.bs_data = pd.DataFrame({
+        "2017": [
+            247.2, 42.7, 21.7, 0.8, 14.5,
+            16.8, 16.8, 230.4, 30.6
+        ],
+        "2018": [
+            329.9, 131.1, 48.8, 17.3, 58.9,
+            57.5, 57.5, 272.4, 110.9
+        ],
+        "2019": [
+            629.0, 277.0, 74.8, 7.4, 187.9,
+            235.2, 235.2, 393.8, 237.7
+        ]
+    }, index=st.session_state.bs_data.index)
+    st.session_state.is_data = pd.DataFrame({
+        "2017": [125.7, 82.4, 36.3, 30.6, 0.0],
+        "2018": [278.4, 168.3, 88.5, 80.3, 0.0],
+        "2019": [423.3, 249.6, 146.8, 126.8, 0.0]
+    }, index=st.session_state.is_data.index)
+    st.rerun()
+
+if st.sidebar.button("Worst Scenario", use_container_width=True):
+    st.session_state.company = {
+        "name": "Distressed Retail Co.",
+        "industry": "Retail & Wholesale",
+        "currency": "EUR (€)",
+        "years": ["2023", "2024", "2025"]
+    }
+    st.session_state.bs_data = pd.DataFrame({
+        "2023": [
+            400000.0, 140000.0, 80000.0, 20000.0,
+            40000.0, 280000.0, 150000.0, 120000.0, 10000.0
+        ],
+        "2024": [
+            360000.0, 110000.0, 75000.0, 10000.0,
+            25000.0, 310000.0, 190000.0, 50000.0, -45000.0
+        ],
+        "2025": [
+            320000.0, 85000.0, 65000.0, 5000.0,
+            15000.0, 340000.0, 220000.0, -20000.0, -110000.0
+        ]
+    }, index=st.session_state.bs_data.index)
+    st.session_state.is_data = pd.DataFrame({
+        "2023": [420000.0, 360000.0, -15000.0, -28000.0, 0.0],
+        "2024": [330000.0, 305000.0, -42000.0, -55000.0, 0.0],
+        "2025": [250000.0, 240000.0, -58000.0, -70000.0, 0.0]
+    }, index=st.session_state.is_data.index)
+    st.rerun()
+
+st.sidebar.divider()
+if st.sidebar.button("Clear All Data", use_container_width=True):
     st.session_state.company = {
         "name": "", "industry": "", "currency": "EUR (€)",
         "years": ["Year 1", "Year 2", "Year 3"]
@@ -216,7 +275,7 @@ if section == "1. Home":
     col4.info("**Efficiency & Risk**\n\nTurnovers & Altman Z-Score")
     st.info(
         "Enter company info in Section 2 and figures in Sections 3-4, "
-        "or click Load Demo Sample Data in the sidebar."
+        "or click a Demo Scenario button in the sidebar."
     )
 
 elif section == "2. Company Information":
