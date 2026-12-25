@@ -82,21 +82,19 @@ def calculate_ratios(bs, inc, years):
         debt_ratio = safe_div(tl , ta)
         equity_ratio = safe_div(te , ta)
         net_margin = safe_div(np * 100, rev)
+        roa = safe_div(np * 100, ta)
 
         if i == 0:
-            roa = None
             inv_turn = None
             rec_turn = None
         else:
             py = years[i - 1]
-            avg_ta = (bs.loc["Total Assets", py] + ta) / 2
             avg_inv = (bs.loc["Inventory", py] + inv) / 2
             avg_rec = (
                 bs.loc["Accounts Receivable", py]
                 + bs.loc["Accounts Receivable", y]
             ) / 2
 
-            roa = safe_div(np * 100, avg_ta)
             inv_turn = safe_div(cos, avg_inv)
             rec_turn = safe_div(rec_sales, avg_rec)
 
@@ -326,10 +324,18 @@ elif section == "4. Income Statement":
 
 elif section == "5. Financial Ratios":
     st.header("Calculated Financial Ratios — " + company_title)
-    display_df = ratios_df.fillna("N/A")
+    display_df = ratios_df.copy().astype(object)
+    for row_name in ["ROA (%)", "Net Profit Margin (%)"]:
+        if row_name in display_df.index:
+            display_df.loc[row_name] = [
+                f"{v:.2f}%" if pd.notna(v) else "N/A"
+                for v in ratios_df.loc[row_name]
+            ]
+    display_df = display_df.fillna("N/A")
     st.dataframe(display_df, use_container_width=True)
     st.caption(
-        "ROA and turnovers require prior-year balances (N/A in Year 1). "
+        "Turnovers require prior-year balances (N/A in Year 1). "
+        "ROA uses year-end Total Assets. "
         "Z = 0.717*T1 + 0.847*T2 + 3.107*T3 + 0.42*T4 + 0.998*T5."
     )
 
