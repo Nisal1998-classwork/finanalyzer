@@ -71,32 +71,17 @@ def calculate_ratios(bs, inc, years):
         re = bs.loc["Retained Earnings", y]
 
         rev = inc.loc["Revenue", y]
-        cos = inc.loc["Cost of Sales", y]
         pbit = inc.loc["Operating Profit (EBIT / PBIT)", y]
         np = inc.loc["Net Profit", y]
-        cred = inc.loc["Credit Sales (Optional - 0 uses Revenue)", y]
-        rec_sales = cred if cred and cred > 0 else rev
 
         curr_ratio = safe_div(ca, cl)
         quick_ratio = safe_div(ca - inv, cl)
-        debt_ratio = safe_div(tl , ta)
-        equity_ratio = safe_div(te , ta)
+        debt_ratio = safe_div(tl, ta)
+        equity_ratio = safe_div(te, ta)
         net_margin = safe_div(np * 100, rev)
         roa = safe_div(np * 100, ta)
-
-        if i == 0:
-            inv_turn = None
-            rec_turn = None
-        else:
-            py = years[i - 1]
-            avg_inv = (bs.loc["Inventory", py] + inv) / 2
-            avg_rec = (
-                bs.loc["Accounts Receivable", py]
-                + bs.loc["Accounts Receivable", y]
-            ) / 2
-
-            inv_turn = safe_div(cos, avg_inv)
-            rec_turn = safe_div(rec_sales, avg_rec)
+        asset_turnover = safe_div(rev, ta)
+        roce = safe_div(pbit * 100, ta - cl)
 
         if ta and ta != 0 and tl and tl != 0:
             t1 = (ca - cl) / ta
@@ -127,8 +112,8 @@ def calculate_ratios(bs, inc, years):
             "Equity to Asset Ratio": equity_ratio,
             "ROA (%)": roa,
             "Net Profit Margin (%)": net_margin,
-            "Inventory Turnover": inv_turn,
-            "Receivables Turnover": rec_turn,
+            "Asset Turnover": asset_turnover,
+            "ROCE (%)": roce,
             "Altman Z-Score": z_val
         }
 
@@ -268,9 +253,11 @@ if section == "1. Home":
     )
     col1, col2, col3, col4 = st.columns(4)
     col1.info("**Liquidity**\n\nCurrent & Quick Ratio")
-    col2.info("**Solvency**\n\nDebt & Equity Ratio")
+    col2.info("**Solvency**\n\nDebt & Equity to Asset Ratio")
     col3.info("**Profitability**\n\nROA & Net Profit Margin")
-    col4.info("**Efficiency & Risk**\n\nTurnovers & Altman Z-Score")
+    col4.info(
+        "**Efficiency & Risk**\n\nAsset Turnover, ROCE & Altman Z-Score"
+    )
     st.info(
         "Enter company info in Section 2 and figures in Sections 3-4, "
         "or click a Demo Scenario button in the sidebar."
@@ -325,7 +312,7 @@ elif section == "4. Income Statement":
 elif section == "5. Financial Ratios":
     st.header("Calculated Financial Ratios — " + company_title)
     display_df = ratios_df.copy().astype(object)
-    for row_name in ["ROA (%)", "Net Profit Margin (%)"]:
+    for row_name in ["ROA (%)", "Net Profit Margin (%)", "ROCE (%)"]:
         if row_name in display_df.index:
             display_df.loc[row_name] = [
                 f"{v:.2f}%" if pd.notna(v) else "N/A"
@@ -334,8 +321,8 @@ elif section == "5. Financial Ratios":
     display_df = display_df.fillna("N/A")
     st.dataframe(display_df, use_container_width=True)
     st.caption(
-        "Turnovers require prior-year balances (N/A in Year 1). "
         "ROA uses year-end Total Assets. "
+        "ROCE = PBIT / (Total Assets - Current Liabilities). "
         "Z = 0.717*T1 + 0.847*T2 + 3.107*T3 + 0.42*T4 + 0.998*T5."
     )
 
@@ -362,6 +349,14 @@ elif section == "6. Financial Dashboard":
             )
             st.subheader("Altman Z-Score Trend")
             st.line_chart(ratios_df.loc[["Altman Z-Score"]].T)
+
+        col3, col4 = st.columns(2)
+        with col3:
+            st.subheader("Asset Turnover (x)")
+            st.bar_chart(ratios_df.loc[["Asset Turnover"]].T)
+        with col4:
+            st.subheader("ROCE (%)")
+            st.line_chart(ratios_df.loc[["ROCE (%)"]].T)
 
 elif section == "7. Financial Assessment":
     st.header("Automated Financial Assessment — " + company_title)
@@ -418,16 +413,16 @@ elif section == "7. Financial Assessment":
             + "%):** Down from " + str(npm_f) + "% in " + years[0] + "."
         )
 
-    inv_t = ratios_df.loc["Inventory Turnover", ly]
-    rec_t = ratios_df.loc["Receivables Turnover", ly]
+    at = ratios_df.loc["Asset Turnover", ly]
+    roce_v = ratios_df.loc["ROCE (%)", ly]
     st.subheader("4. Efficiency")
-    if inv_t is None or rec_t is None:
-        st.info("Awaiting Year 2 & 3 turnover inputs.")
+    if at is None or roce_v is None:
+        st.info("Awaiting Year 3 Revenue, PBIT, Assets & Liabilities.")
     else:
         st.info(
-            "**Turnover (" + ly + "):** Inventory turned **"
-            + str(inv_t) + "x**, receivables collected **"
-            + str(rec_t) + "x**."
+            "**Efficiency (" + ly + "):** Asset Turnover is **"
+            + str(at) + "x**, and ROCE is **"
+            + str(roce_v) + "%**."
         )
 
     st.subheader("5. Bankruptcy Risk (Altman Z-Score)")
