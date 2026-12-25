@@ -358,7 +358,7 @@ elif section == "6. Financial Dashboard":
         with col2:
             st.subheader("Capital Structure")
             st.bar_chart(
-                ratios_df.loc[["Debt Ratio", "Equity Ratio"]].T
+                ratios_df.loc[["Debt Ratio", "Equity to Asset Ratio"]].T
             )
             st.subheader("Altman Z-Score Trend")
             st.line_chart(ratios_df.loc[["Altman Z-Score"]].T)
