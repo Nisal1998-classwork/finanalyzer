@@ -79,8 +79,8 @@ def calculate_ratios(bs, inc, years):
 
         curr_ratio = safe_div(ca, cl)
         quick_ratio = safe_div(ca - inv, cl)
-        debt_ratio = safe_div(tl * 100, ta)
-        equity_ratio = safe_div(te * 100, ta)
+        debt_ratio = safe_div(tl , ta)
+        equity_ratio = safe_div(te , ta)
         net_margin = safe_div(np * 100, rev)
 
         if i == 0:
@@ -125,8 +125,8 @@ def calculate_ratios(bs, inc, years):
         results[y] = {
             "Current Ratio": curr_ratio,
             "Quick Ratio": quick_ratio,
-            "Debt Ratio (%)": debt_ratio,
-            "Equity Ratio (%)": equity_ratio,
+            "Debt Ratio": debt_ratio,
+            "Equity to Asset Ratio": equity_ratio,
             "ROA (%)": roa,
             "Net Profit Margin (%)": net_margin,
             "Inventory Turnover": inv_turn,
@@ -350,9 +350,9 @@ elif section == "6. Financial Dashboard":
                 ratios_df.loc[["ROA (%)", "Net Profit Margin (%)"]].T
             )
         with col2:
-            st.subheader("Capital Structure (%)")
+            st.subheader("Capital Structure")
             st.bar_chart(
-                ratios_df.loc[["Debt Ratio (%)", "Equity Ratio (%)"]].T
+                ratios_df.loc[["Debt Ratio", "Equity Ratio"]].T
             )
             st.subheader("Altman Z-Score Trend")
             st.line_chart(ratios_df.loc[["Altman Z-Score"]].T)
@@ -381,19 +381,19 @@ elif section == "7. Financial Assessment":
             + "):** Short-term liabilities exceed current assets."
         )
 
-    debt = ratios_df.loc["Debt Ratio (%)", ly]
+    debt = ratios_df.loc["Debt Ratio", ly]
     st.subheader("2. Solvency")
     if debt is None:
         st.info("Awaiting Year 3 Total Liabilities & Assets.")
-    elif debt <= 50.0:
+    elif debt <= 0.50:
         st.success(
             "**Conservative Debt (Debt Ratio: " + str(debt)
-            + "%):** Over half of assets are equity-financed."
+            + "):** Over half of assets are equity-financed."
         )
     else:
         st.warning(
             "**High Leverage (Debt Ratio: " + str(debt)
-            + "%):** Over 50% of assets are debt-financed."
+            + "):** Over 0.50 of assets are debt-financed."
         )
 
     npm_l = ratios_df.loc["Net Profit Margin (%)", ly]
